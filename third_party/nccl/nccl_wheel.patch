@@ -1,0 +1,24 @@
+diff --git a/include/nccl_device/gin/gpi/gin_gpi_device_host_common.h b/include/nccl_device/gin/gpi/gin_gpi_device_host_common.h
+--- a/include/nccl_device/gin/gpi/gin_gpi_device_host_common.h
++++ b/include/nccl_device/gin/gpi/gin_gpi_device_host_common.h
+@@ -184,7 +184,7 @@
+ };
+ 
+ #ifndef GPI_ACCESS_ONCE
+-#define GPI_ACCESS_ONCE(x) (*(volatile typeof(x)*)&(x))
++#define GPI_ACCESS_ONCE(x) (*(volatile __typeof__(x)*)&(x))
+ #endif
+ 
+ #ifndef GPI_READ_ONCE
+diff --git a/include/nccl_device/gin/gpi/gin_gpi.h b/include/nccl_device/gin/gpi/gin_gpi.h
+--- a/include/nccl_device/gin/gpi/gin_gpi.h
++++ b/include/nccl_device/gin/gpi/gin_gpi.h
+@@ -223,7 +223,7 @@
+     // Manual PTX for MMIO 128-bit store (b128 needs CUDA 12.3+ / PTX 8.3)
+     uint64_t val_lo = segment[0].raw;
+     uint64_t val_hi = segment[1].raw;
+-#if CUDART_VERSION >= 12030
++#if CUDART_VERSION >= 12030 && !defined(__clang__)
+     asm volatile(R"YYY(
+       .reg .b128 _v%=;
+       mov.b128 _v%=, {%1, %2};
